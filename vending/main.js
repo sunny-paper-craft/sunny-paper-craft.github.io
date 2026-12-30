@@ -19,7 +19,7 @@ const tick=dt=>{S.forEach((s,q)=>{const f=44.3*P['r'+q]; let sup=f>2.2?18.2:0; i
 const reset=()=>{IT.forEach((t,j)=>{t.at='in'; t.lv=t.k; P['o'+j]=0}); S.forEach(s=>{s.ride=null; s.y=s.v=s.n=0; s.rode=false}); coin=0; for(let i=0;i<8;i++) P['k'+i]=0};
 const pose=p=>{lid.rotation.x=-p.ld*112*D; const a=1-.89*p.see; for(const m of fm){m.opacity=a; if(m.transparent!==p.see>.01){m.transparent=p.see>.01; m.needsUpdate=true} m.alphaTest=.5*a; m.depthWrite=p.see<.5} fr.children.forEach((m,i)=>{m.visible=p.see<.01||i<1; m.castShadow=p.see<.5&&i<2});
   RD.forEach((g,q)=>g.position.z=44.3*p['r'+q]);
-  IT.forEach((t,j)=>{const s=S[t.q],x=t.q*50+25; let y=.5,z=20; if(t.at==='in'){if(s.ride===t) z=t.z; else y=.5+t.lv*20+s.y+(s.ride?0:0)} else{const o=p['o'+j]; y=.5+t.n*20*cl(o*1.6)+wv(o)*16; z=lerp(62.5,107,cl(o*1.7-.7)*1)}
+  IT.forEach((t,j)=>{const s=S[t.q],x=t.q*50+25; let y=.5,z=20; if(t.at==='in'){if(s.ride===t) z=t.z; else y=.5+t.lv*20+s.y+(s.ride?0:0)} else{const o=p['o'+j]; y=.5+t.n*20*cl(o*1.6)+wv(o)*(t.n?16:3); z=lerp(62.5,107,cl(o*1.7-.7)*1)}
    const u=p['h'+j]; if(u>.001){const hy=132+t.k*25,a=t.at==='pile'?cl(u*1.8):u,b=cl(u*1.8-.8); y=lerp(y,hy,a); z=lerp(z,20,b)} t.g.position.set(x,y,z)});
   CO.forEach((g,n)=>{const k=p['k'+n]; g.position.set(121,.5+lerp((7-n)*.8,n*.8,k)+wv(k)*46,lerp(62,-24,k))})};
 const z={ld:0,see:0,up:0,r0:0,r1:0}; for(let i=0;i<8;i++) z['o'+i]=z['h'+i]=z['k'+i]=0;
@@ -36,5 +36,5 @@ start({P:{...z},pose,tick:tick2,span:260,first:'home',modes:{
   fill:{cap:'뚜껑을 열고 한 칸에 네 개씩 쌓아요.',hold:()=>({v:wide,k:[...IT.map((_,j)=>'h'+j),'ld','up']}),set:fill,view:{...V0,at:[6,74,24],h:200}}},
  buttons:[['home','완성 모습'],[()=>pop(0),'분홍 밀기',true],[()=>pop(1),'파란 밀기',true],['see','속 보기'],['back','뒤에서 보기'],['fill','상자 채우기']],
  tags:[['동전',CO[0],[0,6,0],['back']]],
- film:{first:'home',seq:[[.4,'see'],[1,()=>pop(0)],[1.7,()=>pop(1)],[5.7,()=>{use('fill',true); to({see:[1,0,.01]})}],[8.8,()=>to({ld:[0,0,.7],see:[0,.1,.6]})]],cam:t=>{const e=x=>{x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x)},k=e((t-5.4)/.8)*(1-e((t-8.6)/1)),j=e((t-3.6)/.8)*(1-k)*(1-e((t-8.6)/1)); return {az:-20+Math.sin(t/9.8*Math.PI*2)*8,el:20,at:[6,58+k*58-j*6,40],w:204+k*112+j*14,h:0}}}});
+ film:{first:'home',seq:[[.4,'see'],[1,()=>pop(0)],[1.7,()=>pop(1)],[5.7,()=>{use('fill',true); to({see:[1,0,.01]})}],[8.8,()=>to({ld:[0,0,.7],see:[0,.1,.6]})]],cam:t=>{const e=x=>{x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x)},k=e((t-5.4)/.8)*(1-e((t-8.6)/1)),u=e((t-6.1)/.5)*(1-e((t-8.6)/1)),j=e((t-3.6)/.8)*(1-k)*(1-e((t-8.6)/1)); return {az:-20+Math.sin(t/9.8*Math.PI*2)*8,el:20,at:[6,63+u*56-j*8,40],w:230+k*122+j*22,h:0}}}});
 }

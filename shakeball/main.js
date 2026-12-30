@@ -29,5 +29,5 @@ start({P:{...z},pose,tick,span:200,first:'home',modes:{
   back:{cap:'뒤에는 꽃구경하는 후추 뒷모습!',hold,set:pr(0,0),view:{dir:[.3,.24,-1],at:[0,47,0],w:128,h:140}}},
  buttons:[['home','완성 모습'],['shake','흔들흔들',true],['layers','속 보기'],['back','뒷모습']],
  tags:[['꽃잎과 종이별',PT[15].g,[0,14,0],['layers']],['앞 테두리와 창',R,[0,44,0],['layers']],['벽 띠',wl,[0,-46,0],['layers']],['봄 그림',sc,[0,36,0],['layers']]],
- film:{first:'home',seq:[[0,()=>{S0=PT.map(p=>({x:p.x,y:p.y,a:p.a}))}],[.5,'shake'],[5.6,()=>to({bl:[1,0,1.3]})]],cam:t=>({az:-14+Math.sin(t/7*Math.PI*2)*12,el:11,at:[0,56+q(t)*8,0],w:148+q(t)*38,h:0})}});
+ film:{first:'home',seq:[[0,()=>{S0=PT.map(p=>({x:p.x,y:p.y,a:p.a}))}],[.5,'shake'],[5.6,()=>to({bl:[1,0,1.3]})]],cam:t=>({az:-14+Math.sin(t/7*Math.PI*2)*12,el:11,at:[0,51+q(t)*18,0],w:160+q(t)*50,h:0})}});
 }

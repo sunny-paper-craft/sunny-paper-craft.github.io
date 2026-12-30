@@ -9,17 +9,20 @@ cut(L,'ear','ear',0,10,-42.7,.8); const bow=cut(L,'bow',null,41,17.6,-27,2.2,'#1
 const M=grp(T); flat(M,'map','mapb',112,72,0,0,0,.6).geometry.attributes.uv; 
 const C=[...Array(6)].map((_,i)=>{const g=grp(T); flat(g,'t'+i,null,36,36,0,14.8,0); wall(g,'f'+i,null,36,15,0,7.4,18,0); wall(g,'s'+i,null,36,15,0,7.4,-18,180); wall(g,'s'+i,null,36,15,18,7.4,0,90); wall(g,'s'+i,null,36,15,-18,7.4,0,-90); return g});
 const K=4,cp=grp(C[K]),cq=grp(cp); const cs=sheet(cq,'cp',null,30,30,0,0,0,.3);
+// 뚜껑과 맛 지도는 크기를 바꾸지 않고 제자리에서 옅어지며 사라진다
+const own=g=>{const A=[]; g.traverse(o=>{if(!o.isMesh) return; const f=m=>{const c=m.clone(); c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; A.push([c,m.alphaTest]); return c}; o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)}); return A},FL=own(L),FM=own(M);
+const fade=(g,A,a)=>{g.visible=a>.02; for(const [m,t] of A){const q=a<.99; if(m.transparent!==q){m.transparent=q; m.needsUpdate=true} m.opacity=a; m.alphaTest=t*a} g.traverse(o=>{if(o.isMesh){if(o.userData.cs===undefined) o.userData.cs=o.castShadow; o.castShadow=o.userData.cs&&a>.5}})};
 const lerp=(a,b,t)=>a+(b-a)*t,cl=x=>Math.max(0,Math.min(1,x));
 const pose=p=>{const u=p.tl; T.rotation.x=-90*D*u; T.position.set(0,42.4*Math.sin(u*90*D)+Math.sin(u*Math.PI)*8,0);
-  const a=cl(p.ld/.45),b=cl((p.ld-.3)/.7); L.position.set(0,5.1+a*66-cl((p.ld-.55)/.45)*71,-103*b); L.rotation.x=-Math.sin(p.ld*Math.PI)*12*D; L.visible=p.sl>.02; L.scale.setScalar(Math.max(.01,p.sl));
-  const m=p.mp; M.visible=p.sm>.02; M.scale.setScalar(Math.max(.01,p.sm)); M.position.set(0,17.4+Math.sin(cl(m)*Math.PI)*34-m*17,84*m);
+  const a=cl(p.ld/.45),b=cl((p.ld-.3)/.7); L.position.set(0,5.1+a*66-cl((p.ld-.55)/.45)*71,-103*b); L.rotation.x=-Math.sin(p.ld*Math.PI)*12*D; fade(L,FL,p.sl);
+  const m=p.mp; fade(M,FM,p.sm); M.position.set(0,17.4+Math.sin(cl(m)*Math.PI)*34-m*17,84*m);
   C.forEach((g,i)=>{const x=i%3*40-40,z=(i/3|0)*40-20,c=p['c'+i],o=p.o,f=i===K?p.cp:0; const h=c*56; g.rotation.x=180*D*f;
     g.position.set(lerp(x,x*1.02,o),1+h+Math.sin(o*Math.PI)*50+(f?Math.sin(f*Math.PI)*26-f*(56-15.4):0),lerp(z,z+100,o)+f*70)});
   const q=p.cq; cq.position.set(0,14.3-q*46,0); cq.rotation.x=(90+q*46)*D;
   dl.position.y=p.dv*22; ds.position.y=p.dv*52};
 const z={ld:0,mp:0,sm:1,sl:1,c0:0,c1:0,c2:0,c3:0,c4:0,c5:0,cp:0,cq:0,o:0,dv:0,tl:0};
 // 넣을 때는 뺀 순서의 반대로 하나씩
-const G=[[['ld'],1.2],[['mp','sm','sl'],.5],[['c0','c1','c2','c3','c4','c5'],.8],[['cp'],1],[['cq'],.8],[['o'],1.1],[['dv'],.9],[['tl'],1.2]];
+const G=[[['ld'],1.2],[['mp','sm','sl'],.3],[['c0','c1','c2','c3','c4','c5'],.8],[['cp'],1],[['cq'],.8],[['o'],1.1],[['dv'],.9],[['tl'],1.2]];
 const seq=t=>{const o={}; let d=0; const df=k=>Math.abs(P[k]-t[k])>.01,bk=k=>Math.abs(t[k]-z[k])<Math.abs(P[k]-z[k]),run=(g,w)=>{const k=g[0].filter(k=>df(k)&&bk(k)===w); k.forEach(k=>o[k]=[t[k],d,g[1]]); if(k.length) d+=g[1]*.92};
   [...G].reverse().forEach(g=>run(g,true)); G.forEach(g=>run(g,false)); for(const k in t) if(!o[k]) o[k]=[t[k],0,.01]; return o};
 let n=0; const say=()=>{const s={...z,ld:1,sm:0,sl:0}; s['c'+n]=1; return s},next=()=>{n=(n+1)%6; to(seq(say()))};
