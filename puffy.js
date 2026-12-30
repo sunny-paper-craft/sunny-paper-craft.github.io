@@ -2,8 +2,9 @@
 const PF=(()=>{const {D,art,mt,cream,cut,grp}=S3,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ez=x=>{x=cl(x); return x*x*(3-2*x)};
 const hm={},height=n=>hm[n]||(hm[n]=Uint8Array.from(atob(TEX[n][5][2]),c=>c.charCodeAt(0)));
 const mesh=(p,g,m)=>{const o=new THREE.Mesh(g,m); o.castShadow=o.receiveShadow=true; p.add(o); return o};
+// low: 아래쪽 이만큼(mm)은 솜을 적게 넣어 완만하게 한다(아래 글자가 말려 들어가지 않게)
 // 솜 말랑이. thick: 가장 도톰한 곳의 앞뒤 두께(mm). 가장자리는 두 장이 맞붙는다
-const puff=(p,f,b,thick=24)=>{const g=grp(p); [f,b].forEach((n,k)=>{const [,w,h,cx,cy,[nx,ny]]=TEX[n],geo=new THREE.PlaneGeometry(w,h,nx-1,ny-1),a=geo.attributes.position,H=height(n); for(let i=0;i<a.count;i++) a.setZ(i,.2+H[i]/255*thick/2); geo.computeVertexNormals(); const o=mesh(g,geo,art(n,{alphaTest:.5})); o.position.set(k?-cx:cx,cy,0); if(k) o.rotation.y=Math.PI;
+const puff=(p,f,b,thick=24,low=0)=>{const g=grp(p); [f,b].forEach((n,k)=>{const [,w,h,cx,cy,[nx,ny]]=TEX[n],geo=new THREE.PlaneGeometry(w,h,nx-1,ny-1),a=geo.attributes.position,H=height(n); for(let i=0;i<a.count;i++) a.setZ(i,.2+H[i]/255*thick/2*(low?ez((a.getY(i)+h/2)/low*.5+.06)*2>1?1:ez((a.getY(i)+h/2)/low*.5+.06)*2:1)); geo.computeVertexNormals(); const o=mesh(g,geo,art(n,{alphaTest:.5})); o.position.set(k?-cx:cx,cy,0); if(k) o.rotation.y=Math.PI;
    if(!k){const e=mesh(g,new THREE.PlaneGeometry(w,h),cream('#F3E9CF')(art(n,{alphaTest:.5,side:THREE.DoubleSide}))); e.position.set(cx,cy,0); e.castShadow=false}}); return g};
 // 도안의 (x,y) 자리에 w x h 종이를 붙인다. fz(x,y,u,v)=면에서 뜬 높이. v는 아래가 0
 const drape=(p,tex,x,y,w,h,fz,o={})=>{const nu=o.nu||24,nv=o.nv||16,geo=new THREE.PlaneGeometry(w,h,nu,nv),a=geo.attributes.position,uv=geo.attributes.uv,[u0,u1]=o.u||[0,1],g=grp(p),B=[]; for(let i=0;i<a.count;i++){const u=uv.getX(i),v=uv.getY(i); B.push([u,v]); a.setX(i,x+u*w); a.setY(i,-(y+(1-v)*h)); uv.setX(i,u0+u*(u1-u0))}
@@ -30,7 +31,8 @@ const its=[];
 const A={P,D,pg,H,open,puff,drape,cl,lerp,ez,mv,bk,
  // 붙였다 떼는 조각. at(x,y,뜬 높이,돌리기)
  item:(i,n,o={})=>{const g=A.grp2(i,o.back?(o.thick||10)/2+.4:.7); if(o.back) puff(g,n,o.back,o.thick||10); else cut(g,n,null,0,0,0,.6); g.userData.act=o.act; return g},
- grp2:(i,base=.7)=>{const g=grp(pg[i]); g.base=base; g.at=(x,y,z=0,r=0,k=1)=>{g.position.set(x,-y,H(cl(x,0,BW),cl(y,0,BH))+g.base+z); g.rotation.z=r*D; const s=k*open(i); g.visible=s>.02; g.scale.setScalar(Math.max(s,.01))}; return g},
+ // 책이 접히면 작아지지 않고 납작하게 눌린다
+ grp2:(i,base=.7)=>{const g=grp(pg[i]); g.base=base; g.at=(x,y,z=0,r=0,k=1)=>{g.position.set(x,-y,H(cl(x,0,BW),cl(y,0,BH))+(g.base+z)*Math.max(open(i),.05)); g.rotation.z=r*D; const s=open(i); g.visible=k*s>.02; g.scale.set(Math.max(k,.01),Math.max(k,.01),Math.max(k*s,.01))}; return g},
  // 양옆과 아래만 붙인 주머니. bulge: 안에 든 것만큼 볼록해지는 정도
  pocket:(i,n,x,y,w,h,act)=>{const f=k=>(a,b,u,v)=>H(a,b)+.5+k*(1-Math.pow(Math.abs(u*2-1),4))*Math.sin(cl(v/.3)*Math.PI/2),g=drape(pg[i],n,x,y,w,h,f(1),{nu:22,nv:14}); let last=-1; g.fill=k=>{k=.6+k*open(i); if(Math.abs(k-last)>.01){last=k; g.upd(f(k))}}; g.userData.act=act; return g},
  // 세 곳을 차례로 지나는 길
@@ -42,7 +44,8 @@ const pose=p=>{const l=[p.l1,p.l2,0]; leaf.forEach((g,i)=>{g.rotation.y=-180*D*l
 // 책장 넘기기: s=0 덮음, 1 첫 펼침, 2 둘째 펼침. 필요한 것만 차례대로
 const turn=s=>{const t=[s>0?1:0,s>1?1:0],need=[0,1].filter(i=>Math.abs(P['l'+(i+1)]-t[i])>.01||goal('l'+(i+1))!==t[i]),o={l1:t[0],l2:t[1]}; if(!s||t[1]<P.l2) need.reverse(); need.forEach((i,k)=>o['l'+(i+1)]=[t[i],k*.75,1.15]); turn.d=need.length?.4+need.length*.75:0; return o};
 const top={dir:[0,1,.66],at:[0,4,2],w:408,h:172},wide={v:{dir:[0,1,.66],at:[0,45,-6],w:430,h:345},k:['l1','l2']},hold=()=>['l1','l2'].some(k=>goal(k)!==P[k])||P.gr>.01&&goal('gr')<.5?wide:null;
-const M={cover:{cap:conf.cap,fcap:conf.fcap||conf.cap,hold,set:()=>({...turn(0),...X.reset(),gx:0}),view:{dir:[-.3,1,.8],at:[0,6,2],w:225,h:175}}};
-for(const [k,s,o] of X.rooms) M[k]={...o,hold,view:top,set:()=>{const t=turn(s),d=turn.d; return {...t,gx:0,...X.reset(k),...o.set(d)}}};
+const late=(r,d)=>d?Object.fromEntries(Object.entries(r).map(([k,v])=>[k,Array.isArray(v)?v:[v,d,.1]])):r;   // 책장이 넘어가는 동안은 붙인 것이 그대로 있다
+const M={cover:{cap:conf.cap,fcap:conf.fcap||conf.cap,hold,set:()=>{const t=turn(0); return {...t,...late(X.reset(),turn.d),gx:0}},view:{dir:[-.3,1,.8],at:[0,6,2],w:225,h:175}}};
+for(const [k,s,o] of X.rooms) M[k]={...o,hold,view:top,set:()=>{const t=turn(s),d=turn.d; return {...t,gx:0,...late(X.reset(k),d),...o.set(d)}}};
 Object.assign(M,X.more?X.more({turn,hold,wide,top}):{});
 start({P:{l1:0,l2:0,gx:0,gr:0,...X.P},pose,tick:X.tick,span:260,first:'cover',modes:M,play:conf.play,buttons:[['cover','표지'],...X.rooms.map(r=>[r[0],r[3]]),...(conf.buttons||[]),...(conf.hot?[[()=>play(),conf.hot,1]]:[])],tags:[],film:conf.film}); return A};
