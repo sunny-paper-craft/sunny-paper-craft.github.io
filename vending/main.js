@@ -30,7 +30,7 @@ const tick2=dt=>{if(job===1&&IT.every((t,j)=>P['h'+j]>.995)){const k=IT.map((_,i
 const base=v=>()=>{const lo=goal('up')>.01||P.up>.01,o={}; for(const k in v) o[k]=[v[k],lo&&k==='ld'?4.6:0,.8]; return o};
 const V0={dir:[-.42,.42,1],at:[6,62,36],w:178,h:206},Vb={dir:[.5,.62,-1],at:[8,58,0],w:202,h:226},wide={dir:[-.42,.42,1],at:[6,104,30],w:200,h:262},hold=()=>P.up>.01||goal('up')>.01||IT.some((t,j)=>P['h'+j]>.01)?{v:wide,k:[...IT.map((_,j)=>'h'+j),'ld','up']}:null;
 start({P:{...z},pose,tick:tick2,span:260,first:'home',modes:{
-  home:{cap:'버튼 막대를 밀면 말랑이 상자가 쏙! 막대를 눌러 봐요.',fcap:'버튼 막대를 밀면 말랑이 상자가 쏙!',hold,set:base({ld:0,see:0}),view:V0},
+  home:{cap:'뒤에서 버튼 막대를 밀면 말랑이 상자가 쏙! 막대를 눌러 봐요.',fcap:'뒤에서 밀면 말랑이 상자가 쏙!',hold,set:base({ld:0,see:0}),view:V0},
   see:{cap:'앞면을 투명하게 했어요. 밀면 위 상자가 차례로 내려와요.',fcap:'앞면을 투명하게 하면 이런 모습!',hold,set:base({ld:0,see:1}),view:{...V0,dir:[-.25,.3,1]}},
   back:{cap:'주인은 뒤에서 동전을 받고 버튼 막대를 밀어요.',hold,set:base({ld:0,see:0}),view:Vb},
   fill:{cap:'뚜껑을 열고 한 칸에 네 개씩 쌓아요.',hold:()=>({v:wide,k:[...IT.map((_,j)=>'h'+j),'ld','up']}),set:fill,view:{...V0,at:[6,74,24],h:200}}},
